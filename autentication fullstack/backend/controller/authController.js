@@ -1,5 +1,6 @@
-import User from "../models/userModel.js";
+// import User from "../models/userModel.js";
 import bcrypt from "bcryptjs";
+import User from "../model/userSchema.js";
 
 export const signup = async (req, res) => {
   try {
@@ -27,7 +28,7 @@ export const signup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create user
-    const user = await User.create({
+    const user = new User({
       name,
       email,
       password: hashedPassword,
