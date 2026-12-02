@@ -1,7 +1,7 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 import "./Signup.css";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Signup = () => {
 
@@ -36,16 +36,15 @@ const Signup = () => {
 
     if (response.status === true) {
       alert("Signup Successfully! 🎉");
-
-      setFormData({
-        name: "",
-        email: "",
-        password: "",
-      });
-navigate("/login")
     } else {
-      alert(response.message);
+        alert(response.message);
     }
+      setFormData({
+          name: "",
+          email: "",
+          password: "",
+        });
+    navigate("/login",{replace:true})
 
   } catch (error) {
     console.log(error);
@@ -120,7 +119,7 @@ navigate("/login")
         </form>
 
         <p className="login-text">
-          Already have an account? <a href="/login">Login</a>
+          Already have an account? <Link to="/login">Login</Link>
         </p>
       </div>
     </div>

@@ -1,6 +1,7 @@
 
-import React, { useState } from "react";
+import  { useState } from "react";
 import "./Signup.css";
+import { Link } from "react-router-dom";
 
 const Login = () => {
 
@@ -101,7 +102,7 @@ const Login = () => {
         </form>
 
         <p className="login-text">
-          Already have an account? <a href="/login">Login</a>
+          Create Account? <Link to={"/"}>Sign Up</Link>
         </p>
       </div>
     </div>
