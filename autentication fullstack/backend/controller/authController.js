@@ -36,6 +36,10 @@ export const signup = async (req, res) => {
 
     if (user) {
       await user.save();
+      return res.status(200).json({
+        status: "true",
+        message: "signup user successfully",
+      });
     }
   } catch (error) {
     res.status(500).json({

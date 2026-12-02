@@ -1,0 +1,111 @@
+
+import React, { useState } from "react";
+import "./Signup.css";
+
+const Login = () => {
+
+    const [formData,setFormData] = useState({
+        name: "",
+        email: "",
+        password: "",
+    })
+    // console.log(formData);
+    
+
+//  const handlerSubmit = async (e) => {
+//   e.preventDefault();
+
+//   try {
+//     const data = await fetch(
+//       "http://localhost:5000/api/auth/signup",
+//       {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify(formData),
+//       }
+//     );
+
+//     const response = await data.json();
+
+//     console.log(response);
+
+//     if (response.status === true) {
+//       alert("Signup Successfully! 🎉");
+
+//       setFormData({
+//         name: "",
+//         email: "",
+//         password: "",
+//       });
+//     } else {
+//       alert(response.message);
+//     }
+
+//   } catch (error) {
+//     console.log(error);
+//     alert("Something went wrong!");
+//   }
+// };
+  return (
+    <div className="signup-container">
+      <div className="signup-card">
+        <h2>Login Your Account</h2>
+        <p className="subtitle">
+        Login up to get started with your account
+        </p>
+
+        <form>
+          <div className="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              placeholder="Enter your email"
+               value={formData.email}
+        onChange={(e) =>
+          setFormData({
+            ...formData,
+            email: e.target.value,
+          })
+        }
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+               value={formData.password}
+        onChange={(e) =>
+          setFormData({
+            ...formData,
+            password: e.target.value,
+          })
+        }
+            />
+          </div>
+
+          {/* <div className="form-group">
+            <label>Confirm Password</label>
+            <input
+              type="password"
+              placeholder="Confirm your password"
+            />
+          </div> */}
+
+          <button type="submit" className="signup-btn">
+            Create Account
+          </button>
+        </form>
+
+        <p className="login-text">
+          Already have an account? <a href="/login">Login</a>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Login;

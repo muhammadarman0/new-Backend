@@ -4,8 +4,8 @@ import { deleteUser, updateUser, user } from "../controller/userController.js"
 const userRoutes = express.Router()
 
 userRoutes.get("/",user)
-userRoutes.put("/:id",updateUser)
-userRoutes.delete("/:id",deleteUser)
+userRoutes.put("/updateUser",updateUser)
+userRoutes.delete("/",deleteUser)
 
 
 export default userRoutes

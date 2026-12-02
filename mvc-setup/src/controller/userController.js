@@ -1,5 +1,7 @@
 import User from "../model/userSceham.js";
 import { errHandler, successHandler } from "../utils/responseHandler.js";
+import jwt from "jsonwebtoken";
+
 // Read user
 
 const user = async (req, res) => {
@@ -22,25 +24,25 @@ const user = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
-    const body = req.body;
-    const { id } = req.params;
+    const authHeader = req.headers.authorization;
 
-    const updateUserDetail = await User.findByIdAndUpdate(id, body, {
-      new: true,
-      runValidators: true,
-    });
-    if (!updateUserDetail) {
-      errHandler(400, false, "user not found", res);
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "Token not provided",
+      });
     }
-    successHandler(
-      200,
-      true,
-      "Update user Successfully",
-      res,
-      updateUserDetail,
-    );
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = decoded;
+
+    next();
   } catch (error) {
-    console.log(error.message);
+    return res.status(401).json({
+      message: "Invalid or expired token",
+    });
   }
 };
 
