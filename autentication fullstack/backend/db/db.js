@@ -7,7 +7,7 @@ const connectDB = async () => {
       process.env.MODUL_URI
     );
     console.log("db connected")
-  } catch (error) {
+  } catch (error) { 
     console.log(error.message);
     
   }
