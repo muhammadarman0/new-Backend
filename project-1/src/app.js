@@ -2,7 +2,6 @@ import express from "express";
 import { errorMiddleware } from "./middleware/middleware.js";
 import dotenv from "dotenv";
 import userRoutes from "./routes/userRoutes.js";
-import connectDB from "./db/db.js";
 import { authRoutes } from "./routes/authRoutes.js";
 import { productRoutes } from "./routes/productRoutes.js";
 import cors from "cors"
