@@ -7,10 +7,12 @@ const connectDB = async () => {
     return;
   }
   try {
-    await mongoose.connect(process.env.MODUL_URI);
+  const con = await mongoose.connect(process.env.MODUL_URI);
     isConnect = true;
-    console.log("db connect");
-  } catch (error) {}
+    console.log("DB Connected =>", con.connection.host);
+  } catch (error) {
+    console.log("DB Connection Error =>", error);
+  }
 };
 
 export default connectDB;
