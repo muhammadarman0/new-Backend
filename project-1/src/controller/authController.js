@@ -20,8 +20,8 @@ const login = async (req, res, next) => {
     const token = jwt.sign(
       { id: loginUser._id, email: loginUser.email, role: loginUser.role },
       process.env.SECRET_TOKEN,
-      { expiresIn: 60 * 60 },
-    );
+      
+    );``
     return succesRes(200, true, `User logged in successfully`, undefined, token, res);
   } catch (error) {
     next(error);
