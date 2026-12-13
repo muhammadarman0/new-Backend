@@ -11,10 +11,10 @@ const productRoutes = express.Router();
 
 productRoutes.post("/addPorduct", validateUser, adminAuthrity, createProduct);
 
-productRoutes.put("/updateProduct", validateUser, adminAuthrity, updateProduct);
+productRoutes.put("/updateProduct/:id", validateUser, adminAuthrity, updateProduct);
 
 productRoutes.delete(
-  "/deletedProduct",
+  "/deletedProduct/:id",
   validateUser,
   adminAuthrity,
   deleteProduct,
