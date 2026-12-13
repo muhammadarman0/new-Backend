@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import {
-  Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Paper, Snackbar, Alert,
+  Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Paper,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import api, { getProducts } from "../api";
+import { useFeedback } from "../components/Feedback";
 import { useForm, msg } from "../utils";
 
 const empty = { title: "", price: "", description: "", category: "", brand: "", stock: 0, discount: 0, image: "", tags: "" };
@@ -15,10 +16,10 @@ export default function Admin() {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [toast, setToast] = useState(null);
+  const { toast, confirm } = useFeedback();
   const [v, bind, setV] = useForm(empty);
 
-  const load = () => getProducts().then((r) => setItems(r.data.data || [])).catch((e) => setToast({ s: "error", m: msg(e) }));
+  const load = () => getProducts().then((r) => setItems(r.data.data || [])).catch((e) => toast.error(msg(e)));
   useEffect(() => { load(); }, []);
 
   const openForm = (p) => {
@@ -38,22 +39,22 @@ export default function Admin() {
     try {
       if (editId) await api.put(`/api/product/updateProduct/${editId}`, body);
       else await api.post("/api/product/addPorduct", body);
-      setToast({ s: "success", m: editId ? "Product update ho gaya" : "Product add ho gaya" });
+      toast.success(editId ? "Product update ho gaya" : "Product add ho gaya");
       setOpen(false);
       load();
     } catch (x) {
-      setToast({ s: "error", m: msg(x) });
+      toast.error(msg(x));
     }
   };
 
   const remove = async (p) => {
-    if (!window.confirm(`"${p.title}" delete karna hai?`)) return;
+    if (!(await confirm({ title: "Product delete karein?", message: `"${p.title}" hamesha ke liye delete ho jayega.`, confirmText: "Delete", danger: true }))) return;
     try {
       await api.delete(`/api/product/deletedProduct/${p._id}`);
-      setToast({ s: "success", m: "Product delete ho gaya" });
+      toast.success("Product delete ho gaya");
       load();
     } catch (x) {
-      setToast({ s: "error", m: msg(x) });
+      toast.error(msg(x));
     }
   };
 
@@ -64,7 +65,7 @@ export default function Admin() {
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => openForm(null)}>Add Product</Button>
       </div>
 
-      <TableContainer component={Paper}>
+      <TableContainer component={Paper} className="!rounded-2xl !shadow-lg">
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -111,9 +112,6 @@ export default function Admin() {
         </form>
       </Dialog>
 
-      <Snackbar open={!!toast} autoHideDuration={3500} onClose={() => setToast(null)}>
-        {toast ? <Alert severity={toast.s} onClose={() => setToast(null)}>{toast.m}</Alert> : undefined}
-      </Snackbar>
     </div>
   );
 }

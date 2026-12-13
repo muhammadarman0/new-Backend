@@ -4,10 +4,12 @@ import { TextField, Button } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import AuthCard from "../components/AuthCard";
 import { useAuth } from "../AuthContext";
+import { useFeedback } from "../components/Feedback";
 import { useForm, msg } from "../utils";
 
 export default function Login() {
   const { login } = useAuth();
+  const { toast } = useFeedback();
   const nav = useNavigate();
   const [v, bind] = useForm({ email: "", password: "" });
   const [err, setErr] = useState("");
@@ -19,6 +21,7 @@ export default function Login() {
     setBusy(true);
     try {
       await login(v.email, v.password);
+      toast.success("Login ho gaya, khush aamdeed!");
       nav("/");
     } catch (x) {
       setErr(x.response?.status === 500 ? "Invalid email or password" : msg(x));

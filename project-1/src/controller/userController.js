@@ -7,14 +7,7 @@ import bcrypt from "bcryptjs";
 const signup = async (req, res, next) => {
   try {
     // role / otp wagera user se nahi lete (koi khud ko admin na bana sake)
-    const {
-      role,
-      isEmailVerified,
-      otp: _o,
-      otpExpiry: _e,
-      forgotPassword: _f,
-      ...body
-    } = req.body;
+    const { role, isEmailVerified, otp: _o, otpExpiry: _e, forgotPassword: _f, ...body } = req.body;
     const query = {
       $or: [{ email: body.email }, { username: body.username }],
     };
@@ -64,16 +57,7 @@ const signup = async (req, res, next) => {
 
 const updateUser = async (req, res, next) => {
   try {
-    const {
-      role,
-      password,
-      email,
-      isEmailVerified,
-      otp,
-      otpExpiry,
-      forgotPassword,
-      ...updateDetail
-    } = req.body;
+    const { role, password, email, isEmailVerified, otp, otpExpiry, forgotPassword, ...updateDetail } = req.body;
     const updateUser = await user.findByIdAndUpdate(req.user.id, updateDetail);
 
     return succesRes(
@@ -118,10 +102,17 @@ const getMe = async (req, res, next) => {
       throw new Error("User not found");
     }
 
-    return succesRes(200, true, `user get successfully `, me, null, res);
+    return succesRes(
+      200,
+      true,
+      `user get successfully `,
+      me,
+      null,
+      res,
+    );
   } catch (error) {
     next(error);
   }
 };
 
-export { signup, updateUser, deleteUser, getMe };
+export { signup, updateUser, deleteUser,getMe };
