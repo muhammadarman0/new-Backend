@@ -16,7 +16,7 @@ export default function AuthProvider({ children }) {
       // /me kaam na kare to token se email/id nikal lo (role unknown => student)
       try {
         const p = JSON.parse(atob(localStorage.getItem("token").split(".")[1]));
-        setUser({ _id: p.id, email: p.email, username: p.email, role: "student" });
+        setUser({ _id: p.id, email: p.email, username: p.email, role: p.role || "student" });
       } catch {
         setUser(null);
       }

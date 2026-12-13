@@ -11,28 +11,18 @@ const login = async (req, res, next) => {
     if (!email || !password) {
       throw new Error("All field are require");
     }
-    let loginUser = await user.findOne({ email });
-
-    const comparePassword = await bcrypt.compare(password, loginUser.password);
-    let token;
-    if (comparePassword) {
-      token = jwt.sign(
-        {
-          id: loginUser._id,
-          email: loginUser.email,
-        },
-        process.env.SECRET_TOKEN,
-        { expiresIn: 60 * 60 },
-      );
+    const loginUser = await user.findOne({ email });
+    const valid = loginUser && (await bcrypt.compare(password, loginUser.password));
+    if (!valid) {
+      throw Object.assign(new Error("Invalid email or password"), { statusCode: 401 });
     }
-    return succesRes(
-      200,
-      true,
-      `User logged in successfully`,
-      undefined,
-      token,
-      res,
+
+    const token = jwt.sign(
+      { id: loginUser._id, email: loginUser.email, role: loginUser.role },
+      process.env.SECRET_TOKEN,
+      { expiresIn: 60 * 60 },
     );
+    return succesRes(200, true, `User logged in successfully`, undefined, token, res);
   } catch (error) {
     next(error);
   }
