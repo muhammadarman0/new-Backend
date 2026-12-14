@@ -1,6 +1,11 @@
 import express from "express";
 import { validateUser } from "../middleware/middleware.js";
-import { toggleFollow, getFollowers, getFollowing, getStats } from "../controller/followController.js";
+import {
+  toggleFollow,
+  getFollowers,
+  getFollowing,
+  getStats,
+} from "../controller/followController.js";
 
 const followRoutes = express.Router();
 followRoutes.use(validateUser);

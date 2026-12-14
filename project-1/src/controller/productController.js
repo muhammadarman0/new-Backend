@@ -88,4 +88,4 @@ const getProduct = async (req, res, next) => {
   } catch (error) {}
 };
 
-export { createProduct, updateProduct, deleteProduct,getProduct };
+export { createProduct, updateProduct, deleteProduct, getProduct };

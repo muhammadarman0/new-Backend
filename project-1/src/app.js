@@ -34,7 +34,6 @@ app.use("/api/follow", followRoutes);
 app.use("/api/comments", commentRoutes);
 app.use("/api/profile", profileRoutes);
 
-
 app.use(errorMiddleware);
 
 export default app;

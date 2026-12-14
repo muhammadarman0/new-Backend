@@ -15,7 +15,9 @@ const shape = (c, me) => ({
   text: c.text,
   isEdited: c.isEdited,
   createdAt: c.createdAt,
-  user: c.user ? { _id: c.user._id, username: c.user.username } : { username: "deleted user" },
+  user: c.user
+    ? { _id: c.user._id, username: c.user.username }
+    : { username: "deleted user" },
   isMine: !!c.user && String(c.user._id) === String(me),
 });
 
@@ -25,11 +27,23 @@ const addComment = async (req, res, next) => {
     const { productId } = req.params;
     checkId(productId, "product id");
     const text = cleanText(req.body.text);
-    if (!(await Product.exists({ _id: productId }))) throw httpError("Product not found", 404);
+    if (!(await Product.exists({ _id: productId })))
+      throw httpError("Product not found", 404);
 
-    const created = await Comment.create({ user: req.user.id, product: productId, text });
+    const created = await Comment.create({
+      user: req.user.id,
+      product: productId,
+      text,
+    });
     const comment = await created.populate("user", "username");
-    return succesRes(201, true, "Comment added", shape(comment, req.user.id), null, res);
+    return succesRes(
+      201,
+      true,
+      "Comment added",
+      shape(comment, req.user.id),
+      null,
+      res,
+    );
   } catch (error) {
     next(error);
   }
@@ -45,10 +59,21 @@ const getComments = async (req, res, next) => {
 
     const [total, rows] = await Promise.all([
       Comment.countDocuments({ product: productId }),
-      Comment.find({ product: productId }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).populate("user", "username"),
+      Comment.find({ product: productId })
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate("user", "username"),
     ]);
     const comments = rows.map((c) => shape(c, req.user.id));
-    return succesRes(200, true, "Comments fetched", { comments, total, page, pages: Math.ceil(total / limit) }, null, res);
+    return succesRes(
+      200,
+      true,
+      "Comments fetched",
+      { comments, total, page, pages: Math.ceil(total / limit) },
+      null,
+      res,
+    );
   } catch (error) {
     next(error);
   }
@@ -62,13 +87,21 @@ const updateComment = async (req, res, next) => {
     const text = cleanText(req.body.text);
     const comment = await Comment.findById(id);
     if (!comment) throw httpError("Comment not found", 404);
-    if (String(comment.user) !== String(req.user.id)) throw httpError("Sirf apna comment edit kar sakte hain", 403);
+    if (String(comment.user) !== String(req.user.id))
+      throw httpError("Sirf apna comment edit kar sakte hain", 403);
 
     comment.text = text;
     comment.isEdited = true;
     await comment.save();
     await comment.populate("user", "username");
-    return succesRes(200, true, "Comment updated", shape(comment, req.user.id), null, res);
+    return succesRes(
+      200,
+      true,
+      "Comment updated",
+      shape(comment, req.user.id),
+      null,
+      res,
+    );
   } catch (error) {
     next(error);
   }
@@ -84,7 +117,8 @@ const deleteComment = async (req, res, next) => {
 
     if (String(comment.user) !== String(req.user.id)) {
       const me = await User.findById(req.user.id).select("role");
-      if (String(me?.role).trim().toLowerCase() !== "admin") throw httpError("Ye comment delete karne ki ijazat nahi", 403);
+      if (String(me?.role).trim().toLowerCase() !== "admin")
+        throw httpError("Ye comment delete karne ki ijazat nahi", 403);
     }
     await comment.deleteOne();
     return succesRes(200, true, "Comment deleted", undefined, null, res);
@@ -96,7 +130,9 @@ const deleteComment = async (req, res, next) => {
 // GET /api/comments/summary  -> { productId: commentsCount }
 const commentsSummary = async (req, res, next) => {
   try {
-    const rows = await Comment.aggregate([{ $group: { _id: "$product", count: { $sum: 1 } } }]);
+    const rows = await Comment.aggregate([
+      { $group: { _id: "$product", count: { $sum: 1 } } },
+    ]);
     const data = {};
     rows.forEach((r) => (data[String(r._id)] = r.count));
     return succesRes(200, true, "Comments summary fetched", data, null, res);
@@ -105,4 +141,10 @@ const commentsSummary = async (req, res, next) => {
   }
 };
 
-export { addComment, getComments, updateComment, deleteComment, commentsSummary };
+export {
+  addComment,
+  getComments,
+  updateComment,
+  deleteComment,
+  commentsSummary,
+};

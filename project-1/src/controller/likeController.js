@@ -9,7 +9,8 @@ const toggleLike = async (req, res, next) => {
   try {
     const { productId } = req.params;
     checkId(productId, "product id");
-    if (!(await Product.exists({ _id: productId }))) throw httpError("Product not found", 404);
+    if (!(await Product.exists({ _id: productId })))
+      throw httpError("Product not found", 404);
 
     const filter = { user: req.user.id, product: productId };
     let liked = false;
@@ -23,7 +24,14 @@ const toggleLike = async (req, res, next) => {
       liked = true;
     }
     const likesCount = await Like.countDocuments({ product: productId });
-    return succesRes(200, true, liked ? "Product liked" : "Product unliked", { liked, likesCount }, null, res);
+    return succesRes(
+      200,
+      true,
+      liked ? "Product liked" : "Product unliked",
+      { liked, likesCount },
+      null,
+      res,
+    );
   } catch (error) {
     next(error);
   }
@@ -37,10 +45,22 @@ const getLikes = async (req, res, next) => {
     const [likesCount, mine, recent] = await Promise.all([
       Like.countDocuments({ product: productId }),
       Like.exists({ user: req.user.id, product: productId }),
-      Like.find({ product: productId }).sort({ createdAt: -1 }).limit(50).populate("user", "username"),
+      Like.find({ product: productId })
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .populate("user", "username"),
     ]);
-    const users = recent.filter((l) => l.user).map((l) => ({ _id: l.user._id, username: l.user.username }));
-    return succesRes(200, true, "Likes fetched", { likesCount, liked: !!mine, users }, null, res);
+    const users = recent
+      .filter((l) => l.user)
+      .map((l) => ({ _id: l.user._id, username: l.user.username }));
+    return succesRes(
+      200,
+      true,
+      "Likes fetched",
+      { likesCount, liked: !!mine, users },
+      null,
+      res,
+    );
   } catch (error) {
     next(error);
   }
@@ -49,7 +69,9 @@ const getLikes = async (req, res, next) => {
 // GET /api/likes/my  -> mere liked products
 const myLikedProducts = async (req, res, next) => {
   try {
-    const likes = await Like.find({ user: req.user.id }).sort({ createdAt: -1 }).populate("product");
+    const likes = await Like.find({ user: req.user.id })
+      .sort({ createdAt: -1 })
+      .populate("product");
     const products = likes.map((l) => l.product).filter(Boolean);
     return succesRes(200, true, "Liked products fetched", products, null, res);
   } catch (error) {
@@ -71,7 +93,10 @@ const likesSummary = async (req, res, next) => {
       },
     ]);
     const data = {};
-    rows.forEach((r) => (data[String(r._id)] = { likesCount: r.likesCount, liked: !!r.liked }));
+    rows.forEach(
+      (r) =>
+        (data[String(r._id)] = { likesCount: r.likesCount, liked: !!r.liked }),
+    );
     return succesRes(200, true, "Likes summary fetched", data, null, res);
   } catch (error) {
     next(error);
