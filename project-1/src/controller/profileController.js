@@ -11,7 +11,8 @@ const ADMIN = { role: { $regex: /^admin$/i } };
 const isAdminRole = (r) => /^admin$/i.test(String(r).trim());
 
 // purane products (jin mein createdBy nahi hai) sab se purane admin ke maane jate hain
-const defaultAdminId = async () => (await User.findOne(ADMIN).sort({ createdAt: 1 }).select("_id"))?._id;
+const defaultAdminId = async () =>
+  (await User.findOne(ADMIN).sort({ createdAt: 1 }).select("_id"))?._id;
 
 // products ke saath likes, comments aur author ki info jodta hai
 const enrich = async (products, me) => {
@@ -19,19 +20,32 @@ const enrich = async (products, me) => {
   const meId = new mongoose.Types.ObjectId(me);
   const fallback = await defaultAdminId();
   const owner = (p) => p.createdBy || fallback;
-  const authorIds = [...new Set(products.map(owner).filter(Boolean).map(String))];
+  const authorIds = [
+    ...new Set(products.map(owner).filter(Boolean).map(String)),
+  ];
 
   const [likes, comments, authors] = await Promise.all([
     Like.aggregate([
       { $match: { product: { $in: ids } } },
-      { $group: { _id: "$product", n: { $sum: 1 }, mine: { $max: { $cond: [{ $eq: ["$user", meId] }, 1, 0] } } } },
+      {
+        $group: {
+          _id: "$product",
+          n: { $sum: 1 },
+          mine: { $max: { $cond: [{ $eq: ["$user", meId] }, 1, 0] } },
+        },
+      },
     ]),
-    Comment.aggregate([{ $match: { product: { $in: ids } } }, { $group: { _id: "$product", n: { $sum: 1 } } }]),
+    Comment.aggregate([
+      { $match: { product: { $in: ids } } },
+      { $group: { _id: "$product", n: { $sum: 1 } } },
+    ]),
     User.find({ _id: { $in: authorIds } }).select("username"),
   ]);
   const L = new Map(likes.map((r) => [String(r._id), r]));
   const C = new Map(comments.map((r) => [String(r._id), r.n]));
-  const A = new Map(authors.map((u) => [String(u._id), { _id: u._id, username: u.username }]));
+  const A = new Map(
+    authors.map((u) => [String(u._id), { _id: u._id, username: u.username }]),
+  );
 
   return products.map((p) => {
     const l = L.get(String(p._id));
@@ -50,7 +64,14 @@ const enrich = async (products, me) => {
 const getFeed = async (req, res, next) => {
   try {
     const products = await Product.find().sort({ createdAt: -1 });
-    return succesRes(200, true, "Feed fetched", await enrich(products, req.user.id), null, res);
+    return succesRes(
+      200,
+      true,
+      "Feed fetched",
+      await enrich(products, req.user.id),
+      null,
+      res,
+    );
   } catch (error) {
     next(error);
   }
@@ -68,8 +89,14 @@ const getProfile = async (req, res, next) => {
     let posts = [];
     if (isAdmin) {
       const fb = await defaultAdminId();
-      const q = String(fb) === String(u._id) ? { $or: [{ createdBy: u._id }, { createdBy: null }] } : { createdBy: u._id };
-      posts = await enrich(await Product.find(q).sort({ createdAt: -1 }), req.user.id);
+      const q =
+        String(fb) === String(u._id)
+          ? { $or: [{ createdBy: u._id }, { createdBy: null }] }
+          : { createdBy: u._id };
+      posts = await enrich(
+        await Product.find(q).sort({ createdAt: -1 }),
+        req.user.id,
+      );
     }
 
     const [followersCount, followingCount, isFollowing] = await Promise.all([
@@ -83,7 +110,13 @@ const getProfile = async (req, res, next) => {
       true,
       "Profile fetched",
       {
-        user: { _id: u._id, username: u.username, role: u.role, createdAt: u.createdAt, isAdmin },
+        user: {
+          _id: u._id,
+          username: u.username,
+          role: u.role,
+          createdAt: u.createdAt,
+          isAdmin,
+        },
         followersCount,
         followingCount,
         isFollowing: !!isFollowing,
