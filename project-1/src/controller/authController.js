@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import { sendEmailOTP } from "../service/sendOTP.js";
 import { succesRes } from "../utils/success.js";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken"
+import jwt from "jsonwebtoken";
 
 const login = async (req, res, next) => {
   try {
@@ -12,17 +12,27 @@ const login = async (req, res, next) => {
       throw new Error("All field are require");
     }
     const loginUser = await user.findOne({ email });
-    const valid = loginUser && (await bcrypt.compare(password, loginUser.password));
+    const valid =
+      loginUser && (await bcrypt.compare(password, loginUser.password));
     if (!valid) {
-      throw Object.assign(new Error("Invalid email or password"), { statusCode: 401 });
+      throw Object.assign(new Error("Invalid email or password"), {
+        statusCode: 401,
+      });
     }
 
     const token = jwt.sign(
       { id: loginUser._id, email: loginUser.email, role: loginUser.role },
       process.env.SECRET_TOKEN,
-      
-    );``
-    return succesRes(200, true, `User logged in successfully`, undefined, token, res);
+    );
+    ``;
+    return succesRes(
+      200,
+      true,
+      `User logged in successfully`,
+      undefined,
+      token,
+      res,
+    );
   } catch (error) {
     next(error);
   }
