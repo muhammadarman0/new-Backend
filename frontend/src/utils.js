@@ -15,3 +15,11 @@ export const useForm = (init) => {
   });
   return [v, bind, setV];
 };
+
+export const timeAgo = (d) => {
+  const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 60) return "abhi";
+  if (s < 3600) return `${Math.floor(s / 60)} min pehle`;
+  if (s < 86400) return `${Math.floor(s / 3600)} ghante pehle`;
+  return `${Math.floor(s / 86400)} din pehle`;
+};

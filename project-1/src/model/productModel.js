@@ -85,6 +85,12 @@ const productSchema = new mongoose.Schema(
       default: true,
     },
 
+    // Post kis admin ne banayi
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "users",
+    },
+
     // Product Tags
     tags: [
       {

@@ -20,6 +20,7 @@ export default function App() {
         <Route path="/forgot" element={<ForgotPassword />} />
         <Route path="/" element={<Protected><Products /></Protected>} />
         <Route path="/profile" element={<Protected><Profile /></Protected>} />
+        <Route path="/u/:id" element={<Protected><Profile /></Protected>} />
         <Route path="/admin" element={<Protected admin><Admin /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

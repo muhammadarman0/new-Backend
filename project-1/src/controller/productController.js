@@ -8,7 +8,7 @@ const createProduct = async (req, res, next) => {
     if (!body.title || !body.price || !body.description) {
       throw new Error("all field are required");
     }
-    const product = new Product(body);
+    const product = new Product({ ...body, createdBy: req.user.id });
 
     if (product) {
       await product.save();

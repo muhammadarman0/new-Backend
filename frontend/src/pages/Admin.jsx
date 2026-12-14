@@ -8,9 +8,10 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import api, { getProducts } from "../api";
 import { useFeedback } from "../components/Feedback";
+import UploadField from "../components/UploadField";
 import { useForm, msg } from "../utils";
 
-const empty = { title: "", price: "", description: "", category: "", brand: "", stock: 0, discount: 0, image: "", tags: "" };
+const empty = { title: "", price: "", description: "", category: "", brand: "", stock: 0, discount: 0, image: "", imagePid: "", video: "", videoPid: "", tags: "" };
 
 export default function Admin() {
   const [items, setItems] = useState([]);
@@ -24,7 +25,7 @@ export default function Admin() {
 
   const openForm = (p) => {
     setEditId(p?._id || null);
-    setV(p ? { ...p, image: p.images?.[0]?.url || "", tags: (p.tags || []).join(", ") } : empty);
+    setV(p ? { ...p, image: p.images?.[0]?.url || "", imagePid: p.images?.[0]?.public_id || "", video: p.videos?.[0]?.url || "", videoPid: p.videos?.[0]?.public_id || "", tags: (p.tags || []).join(", ") } : empty);
     setOpen(true);
   };
 
@@ -33,7 +34,8 @@ export default function Admin() {
     const body = {
       title: v.title, price: Number(v.price), description: v.description, category: v.category, brand: v.brand,
       stock: Number(v.stock), discount: Number(v.discount),
-      images: v.image ? [{ url: v.image }] : [],
+      images: v.image ? [{ url: v.image, public_id: v.imagePid || undefined }] : [],
+      videos: v.video ? [{ url: v.video, public_id: v.videoPid || undefined }] : [],
       tags: v.tags.split(",").map((t) => t.trim()).filter(Boolean),
     };
     try {
@@ -103,7 +105,8 @@ export default function Admin() {
               <TextField label="Discount %" type="number" {...bind("discount")} />
               <TextField label="Tags (comma se)" {...bind("tags")} />
             </div>
-            <TextField label="Image URL" {...bind("image")} />
+            <UploadField label="Photo" kind="image" url={v.image} onChange={(u, id) => setV((s) => ({ ...s, image: u, imagePid: id }))} />
+            <UploadField label="Video" kind="video" url={v.video} onChange={(u, id) => setV((s) => ({ ...s, video: u, videoPid: id }))} />
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setOpen(false)}>Cancel</Button>
