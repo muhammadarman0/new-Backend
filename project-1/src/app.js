@@ -8,6 +8,8 @@ import cors from "cors";
 import { likeRoutes } from "./routes/likeRoutes.js";
 import { followRoutes } from "./routes/followRoutes.js";
 import { commentRoutes } from "./routes/commentRoutes.js";
+import { profileRoutes } from "./routes/profileRoutes.js";
+
 dotenv.config();
 
 const app = express();
@@ -30,6 +32,8 @@ app.use("/api/product", productRoutes);
 app.use("/api/likes", likeRoutes);
 app.use("/api/follow", followRoutes);
 app.use("/api/comments", commentRoutes);
+app.use("/api/profile", profileRoutes);
+
 
 app.use(errorMiddleware);
 
