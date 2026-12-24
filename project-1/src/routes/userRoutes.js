@@ -6,7 +6,6 @@ import {
   getMe,
 } from "../controller/userController.js";
 import { validateUser } from "../middleware/middleware.js";
-import { authRoutes } from "./authRoutes.js";
 
 const userRoutes = express.Router();
 
